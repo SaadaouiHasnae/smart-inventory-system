@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Smart Inventory</title>
+    <link rel="stylesheet" href="style.css?v=5" />
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">S</span>
+
+        <div>
+          <h1>Smart Inventory</h1>
+          <p>Management system</p>
+        </div>
+      </div>
+
+      <nav>
+        <button id="dashboard-nav" class="nav-button active">Dashboard</button>
+
+        <button id="products-nav" class="nav-button">Products</button>
+
+        <button id="movements-nav" class="nav-button">Stock movements</button>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">Inventory overview</p>
+          <h2>Dashboard</h2>
+          <p>Monitor products, stock levels and inventory value.</p>
+        </div>
+
+        <button id="open-product-form" class="primary-button">
+          + Add product
+        </button>
+      </header>
+
+      <section class="statistics">
+        <article class="stat-card">
+          <p>Total products</p>
+          <strong id="total-products">0</strong>
+        </article>
+
+        <article class="stat-card">
+          <p>Total units</p>
+          <strong id="total-units">0</strong>
+        </article>
+
+        <article class="stat-card warning-card">
+          <p>Low-stock products</p>
+          <strong id="low-stock-count">0</strong>
+        </article>
+
+        <article class="stat-card">
+          <p>Inventory value</p>
+          <strong id="inventory-value">0.00 MAD</strong>
+        </article>
+      </section>
+      <section class="panel chart-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Stock levels</h3>
+            <p>Current quantity available for each product.</p>
+          </div>
+        </div>
+
+        <div id="stock-chart" class="stock-chart">
+          <p class="empty-message">Loading chart...</p>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Products</h3>
+            <p>All products currently stored in the inventory.</p>
+          </div>
+
+          <div class="product-tools">
+            <button
+              id="export-csv-button"
+              type="button"
+              class="secondary-button"
+            >
+              Export CSV
+            </button>
+
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search name or SKU..."
+            />
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Buying price</th>
+                <th>Selling price</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="products-table-body">
+              <tr>
+                <td colspan="7" class="empty-message">Loading products...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="movements-section" class="panel movements-panel">
+        <div class="panel-heading">
+          <div>
+            <h3>Stock movements</h3>
+            <p>History of inventory coming in and going out.</p>
+          </div>
+
+          <button id="open-movement-form" class="primary-button">
+            + Record movement
+          </button>
+        </div>
+        <div class="movement-statistics">
+          <article class="movement-stat-card">
+            <p>Total received</p>
+            <strong id="total-stock-in">0</strong>
+          </article>
+
+          <article class="movement-stat-card">
+            <p>Total removed</p>
+            <strong id="total-stock-out">0</strong>
+          </article>
+
+          <article class="movement-stat-card">
+            <p>Total movements</p>
+            <strong id="total-movements">0</strong>
+          </article>
+        </div>
+        <div class="movement-filters">
+          <select id="movement-product-filter">
+            <option value="ALL">All products</option>
+          </select>
+
+          <select id="movement-type-filter">
+            <option value="ALL">All movement types</option>
+            <option value="IN">Stock received — IN</option>
+            <option value="OUT">Stock removed — OUT</option>
+          </select>
+
+          <button
+            id="reset-movement-filters"
+            type="button"
+            class="secondary-button"
+          >
+            Reset filters
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Type</th>
+                <th>Quantity</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+
+            <tbody id="movements-table-body">
+              <tr>
+                <td colspan="5" class="empty-message">
+                  Loading stock movements...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section id="product-form-panel" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-heading">
+            <div>
+              <p class="eyebrow">New inventory item</p>
+              <h3 id="product-form-title">Add a product</h3>
+            </div>
+
+            <button id="close-product-form" class="close-button" type="button">
+              ×
+            </button>
+          </div>
+
+          <form id="product-form">
+            <label>
+              Product name
+              <input
+                id="product-name"
+                type="text"
+                minlength="2"
+                maxlength="100"
+                required
+              />
+            </label>
+
+            <label>
+              SKU
+              <input
+                id="product-sku"
+                type="text"
+                minlength="2"
+                maxlength="50"
+                required
+              />
+            </label>
+
+            <div class="form-row">
+              <label>
+                Buying price
+                <input
+                  id="buying-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </label>
+
+              <label>
+                Selling price
+                <input
+                  id="selling-price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>
+                Initial quantity
+                <input
+                  id="product-quantity"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                />
+              </label>
+
+              <label>
+                Low-stock threshold
+                <input
+                  id="product-threshold"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="5"
+                  required
+                />
+              </label>
+            </div>
+
+            <p id="form-message"></p>
+
+            <div class="form-actions">
+              <button
+                id="cancel-product-form"
+                type="button"
+                class="secondary-button"
+              >
+                Cancel
+              </button>
+
+              <button
+                id="save-product-button"
+                type="submit"
+                class="primary-button"
+              >
+                Save product
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <section id="movement-form-panel" class="modal hidden">
+        <div class="modal-card">
+          <div class="modal-heading">
+            <div>
+              <p class="eyebrow">Inventory update</p>
+              <h3>Record stock movement</h3>
+            </div>
+
+            <button id="close-movement-form" class="close-button" type="button">
+              ×
+            </button>
+          </div>
+
+          <form id="movement-form">
+            <label>
+              Product
+              <select id="movement-product" required>
+                <option value="">Select a product</option>
+              </select>
+            </label>
+
+            <label>
+              Movement type
+              <select id="movement-type" required>
+                <option value="IN">IN — Stock received</option>
+                <option value="OUT">OUT — Stock removed</option>
+              </select>
+            </label>
+
+            <label>
+              Quantity
+              <input
+                id="movement-quantity"
+                type="number"
+                min="1"
+                step="1"
+                required
+              />
+            </label>
+
+            <label>
+              Note
+              <textarea
+                id="movement-note"
+                maxlength="200"
+                rows="3"
+                placeholder="Example: New delivery received"
+              ></textarea>
+            </label>
+
+            <p id="movement-message"></p>
+
+            <div class="form-actions">
+              <button
+                id="cancel-movement-form"
+                type="button"
+                class="secondary-button"
+              >
+                Cancel
+              </button>
+
+              <button type="submit" class="primary-button">
+                Save movement
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js?v=8"></script>
+  </body>
+</html>
